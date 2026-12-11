@@ -48,7 +48,7 @@ ansible-galaxy collection install community.docker
 
 ```bash
 git clone https://github.com/Leschock-Syu/homelab-ansible-deploy
-cd <имя-этого-репозитория>
+cd homelab-ansible-deploy
 ```
 
 ### 2. Настройте инвентарь и секреты
