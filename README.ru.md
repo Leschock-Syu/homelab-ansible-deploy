@@ -47,7 +47,7 @@ ansible-galaxy collection install community.docker
 ### 1. Клонируйте репозиторий
 
 ```bash
-git clone https://github.com/Leschock-Syu/<имя-этого-репозитория>.git
+git clone https://github.com/Leschock-Syu/homelab-ansible-deploy
 cd <имя-этого-репозитория>
 ```
 
