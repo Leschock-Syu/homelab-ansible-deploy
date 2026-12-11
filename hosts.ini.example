@@ -1,0 +1,2 @@
+[servers]
+my_server ansible_host=YOUR_SERVER_IP ansible_user=YOUR_USERNAME
