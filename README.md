@@ -4,7 +4,7 @@
 
 [![Pipeline-Test](https://github.com/Leschock-Syu/homelab-ansible-deploy/actions/workflows/lint.yml/badge.svg)](https://github.com/Leschock-Syu/homelab-ansible-deploy/actions/workflows/lint.yml)
 
-An Ansible playbook for automated provisioning and deployment of a Debian/Ubuntu home server from scratch: from installing essential CLI utilities and Docker Engine to generating secrets and launching the full infrastructure stack from [homelab-docker](https://github.com).
+An Ansible playbook for automated provisioning and deployment of a Debian/Ubuntu home server from scratch: from installing essential CLI utilities and Docker Engine to generating secrets and launching the full infrastructure stack from [homelab-docker](https://github.com/Leschock-Syu/homelab-docker).
 
 ---
 
