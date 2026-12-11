@@ -1,3 +1,4 @@
 secrets.yml
 hosts.ini
 *.retry
+.obsidian/

@@ -1,87 +1,93 @@
 # Ansible Homelab Deploy
 
-[![Pipeline-Test](https://github.com/Leschock-Syu/homelab-ansible-deploy/actions/workflows/lint.yml/badge.svg)](https://github.com/Leschock-Syu/homelab-ansible-deploy/actions/workflows/lint.yml)
+[🇷🇺 Русская версия](README.ru.md)
 
-Ansible-плейбук для автоматического развёртывания и настройки домашнего сервера на базе Debian/Ubuntu с нуля: от установки базовых консольных утилит и Docker Engine до генерации секретов и запуска инфраструктуры из репозитория [homelab-docker](https://github.com/Leschock-Syu/homelab-docker).
+[![Pipeline-Test](https://github.com)](https://github.com)
 
-## Что делает плейбук (`DockerHomelab.yml`)
-
-1. **Установка базовых пакетов** (`neofetch`, `tmux`, `htop`, `curl`, `sudo`, `micro`, `git`) с предварительным обновлением кэша `apt`.
-2. **Проверка прав `sudo`** — убеждается, что целевой пользователь добавлен в группу `sudo`.
-3. **Загрузка официального скрипта Docker** (`get.docker.com`) в `/tmp/get-docker.sh`.
-4. **Установка Docker Engine и Docker Compose v2** (идемпотентно — шаг пропускается, если `/usr/bin/docker` уже существует).
-5. **Настройка прав Docker** — добавляет пользователя в группу `docker` для работы без `sudo`.
-6. **Клонирование инфраструктуры** — скачивает репозиторий `homelab-docker` в домашнюю директорию пользователя (`/home/<user>/homelab-docker`).
-7. **Создание Docker-сети** — поднимает внешнюю виртуальную сеть `homelab_net`.
-8. **Генерация `.env`** — подставляет переменные из локального файла `secrets.yml` в шаблон `env.j2` и сохраняет готовый `.env` на сервере с правами `0600`.
-9. **Запуск контейнеров** — поднимает основной стек и подключённый через `include` стек мониторинга с помощью `docker compose`.
+An Ansible playbook for automated provisioning and deployment of a Debian/Ubuntu home server from scratch: from installing essential CLI utilities and Docker Engine to generating secrets and launching the full infrastructure stack from [homelab-docker](https://github.com).
 
 ---
 
-## Требования
+## What the Playbook Does (`DockerHomelab.yml`)
 
-* **Управляющий узел (ваш ПК):** установленный `ansible` / `ansible-core` (Python 3).
-* **Целевой сервер:** чистая ОС на базе Debian или Ubuntu с настроенным SSH-доступом.
-* **Коллекция `community.docker`:** в плейбуке используются внешние модули `community.docker.docker_network` и `community.docker.docker_compose_v2`. Если вы используете минимальную сборку `ansible-core`, установите коллекцию перед запуском:
+1. **Install Base Packages** (`neofetch`, `tmux`, `htop`, `curl`, `sudo`, `micro`, `git`) after updating the `apt` package cache.
+2. **Verify `sudo` Privileges** — ensures the target user is a member of the `sudo` group.
+3. **Download Official Docker Script** (`https://docker.com`) to `/tmp/get-docker.sh`.
+4. **Install Docker Engine & Docker Compose v2** (idempotent — skipped if `/usr/bin/docker` already exists).
+5. **Configure Docker Permissions** — adds the user to the `docker` group for rootless CLI usage and resets the SSH connection so group changes apply immediately.
+6. **Clone Infrastructure Repository** — pulls `homelab-docker` into the user's home directory (`/home/<user>/homelab-docker`).
+7. **Create Docker Network** — initializes the external virtual network `homelab_net`.
+8. **Generate `.env` File** — renders variables from your local `secrets.yml` into the `env.j2` template and saves `.env` on the server with `0600` permissions.
+9. **Deploy Containers** — brings up both the core stack and the included monitoring stack via `docker compose`.
+
+---
+
+## Requirements
+
+* **Control Node (your PC):** `ansible` / `ansible-core` (Python 3) installed.
+* **Managed Node (Target Server):** A clean Debian or Ubuntu installation with SSH access configured.
+* **`community.docker` Collection:** The playbook relies on `community.docker.docker_network` and `community.docker.docker_compose_v2`. If you are using a minimal `ansible-core` installation, install the collection before running:
 
 ```bash
 ansible-galaxy collection install community.docker
 ```
 
-*(Проверить, установлена ли она уже у вас, можно командой `ansible-galaxy collection list`.)*
+*(You can check whether it is already installed with `ansible-galaxy collection list`.)*
 
 ---
 
-## Структура репозитория
+## Repository Structure
 
-* `DockerHomelab.yml` — основной плейбук с подробными комментариями по каждой задаче.
-* `ansible.cfg` — локальная конфигурация Ansible (путь к инвентарю по умолчанию, отключение `.retry`-файлов и проверки SSH-ключей).
-* `hosts.ini.example` — шаблон файла инвентаря.
-* `secrets.yml.example` — шаблон файла с переменными и паролями.
-* `env.j2` — Jinja2-шаблон для генерации итогового `.env` на сервере.
+* `DockerHomelab.yml` — the main playbook with detailed inline comments for each task.
+* `ansible.cfg` — local Ansible configuration (default inventory path, disabled `.retry` files and host key checking).
+* `hosts.ini.example` — inventory file template.
+* `secrets.yml.example` — variables and secrets template.
+* `env.j2` — Jinja2 template used to generate the final `.env` file on the server.
+* `.github/workflows/lint.yml` — GitHub Actions CI workflow running syntax checks and `ansible-lint` (`production` profile).
 
 ---
 
-## Подготовка и запуск
+## Setup & Deployment
 
-### 1. Клонируйте репозиторий
+### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/Leschock-Syu/<имя-этого-репозитория>.git
-cd <имя-этого-репозитория>
+git clone https://github.com
+cd homelab-ansible-deploy
 ```
 
-### 2. Настройте инвентарь и секреты
+### 2. Configure Inventory and Secrets
 
-Скопируйте шаблоны конфигурации в рабочие файлы (они уже добавлены в `.gitignore` и не попадут в Git):
+Copy the configuration templates into working files (both are ignored by `.gitignore` and will not be committed):
 
 ```bash
 cp hosts.ini.example hosts.ini
 cp secrets.yml.example secrets.yml
 ```
 
-Откройте оба файла и заполните своими данными:
-* В **`hosts.ini`** укажите IP-адрес сервера и имя пользователя (`ansible_user`), под которым идёт подключение по SSH.
-* В **`secrets.yml`** впишите реальные пароли и токены (Samba, DuckDNS, WireGuard, Grafana).
+Edit both files with your actual values:
+* In **`hosts.ini`**, set your server's IP address and the SSH username (`ansible_user`).
+* In **`secrets.yml`**, fill in your passwords and tokens (Samba, DuckDNS, AmneziaWG, Grafana).
 
-### 3. Проверьте синтаксис (опционально)
+### 3. Check Syntax & Lint (Optional)
 
 ```bash
 ansible-playbook --syntax-check DockerHomelab.yml
+ansible-lint
 ```
 
-### 4. Запустите развёртывание
+### 4. Run Deployment
 
-**Вариант А — стандартный запуск** (если при установке Debian не задавался пароль `root` и у пользователя уже есть права `sudo`):
+**Option A — Standard Run** (if no separate `root` password was set during Debian installation and your user already has `sudo` access):
 
 ```bash
 ansible-playbook DockerHomelab.yml -K
 ```
-*(Введите пароль вашего обычного пользователя для `sudo`.)*
+*(Enter your regular user's `sudo` password when prompted.)*
 
-**Вариант Б — первый запуск на сервере без `sudo` у пользователя** (если при установке Debian задавался отдельный пароль для `root`):
+**Option B — Initial Run Without `sudo`** (if a separate `root` password was configured during Debian installation):
 
 ```bash
 ansible-playbook DockerHomelab.yml --become-method=su -K
 ```
-*(Введите пароль от учётной записи `root`. Плейбук сам установит `sudo` и добавит вашего пользователя в нужную группу — все последующие запуски можно делать по Варианту А.)*
+*(Enter the `root` password. The playbook will install `sudo` and add your user to the group automatically — all subsequent runs can use Option A.)*
