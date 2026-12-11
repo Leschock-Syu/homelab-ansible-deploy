@@ -10,7 +10,7 @@ jobs: # Настройка виртуальной машины, это блок 
     runs-on: ubuntu-latest # на чем запускать
     steps: # список шагов, что делать на виртуалке
       - name: Checkout repository # Название шага
-        uses: actions/checkout@v4 # А это официальный модуль для подгрузки кода на виртуалку из репозитория
+        uses: actions/checkout@v6 # А это официальный модуль для подгрузки кода на виртуалку из репозитория
       - name: Create secrets file
         run: cp secrets.yml.example secrets.yml # А это просто комманда, из того репозитория переименовывем файл в secrets.yml
       - name: Install ansible and dependencies
