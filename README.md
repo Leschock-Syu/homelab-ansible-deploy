@@ -1,5 +1,7 @@
 # Ansible Homelab Deploy
 
+[![Pipeline-Test](https://github.com/Leschock-Syu/homelab-ansible-deploy/actions/workflows/lint.yml/badge.svg)](https://github.com/Leschock-Syu/homelab-ansible-deploy/actions/workflows/lint.yml)
+
 Ansible-плейбук для автоматического развёртывания и настройки домашнего сервера на базе Debian/Ubuntu с нуля: от установки базовых консольных утилит и Docker Engine до генерации секретов и запуска инфраструктуры из репозитория [homelab-docker](https://github.com/Leschock-Syu/homelab-docker).
 
 ## Что делает плейбук (`DockerHomelab.yml`)
