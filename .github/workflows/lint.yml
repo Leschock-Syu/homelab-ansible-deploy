@@ -18,7 +18,7 @@ jobs: # Настройка виртуальной машины, это блок 
       - name: Install ansible and dependencies
         run: | # запуск комманд, если их несколько, то нужна вертикальная черта |, а команды просто через enter
           pip install ansible-core ansible-lint
-          ansible-galaxy collection install community.docker
+          ansible-galaxy collection install community.docker ansible.posix
       - name: Starting
         run: |
           ansible-playbook --syntax-check DockerHomelab.yml
