@@ -12,13 +12,14 @@ An Ansible playbook for automated provisioning and deployment of a Debian/Ubuntu
 
 1. **Install Base Packages** (`neofetch`, `tmux`, `htop`, `curl`, `sudo`, `micro`, `git`) after updating the `apt` package cache.
 2. **Verify `sudo` Privileges** — ensures the target user is a member of the `sudo` group.
-3. **Download Official Docker Script** (`https://docker.com`) to `/tmp/get-docker.sh`.
-4. **Install Docker Engine & Docker Compose v2** (idempotent — skipped if `/usr/bin/docker` already exists).
-5. **Configure Docker Permissions** — adds the user to the `docker` group for rootless CLI usage and resets the SSH connection so group changes apply immediately.
-6. **Clone Infrastructure Repository** — pulls `homelab-docker` into the user's home directory (`/home/<user>/homelab-docker`).
-7. **Create Docker Network** — initializes the external virtual network `homelab_net`.
-8. **Generate `.env` File** — renders variables from your local `secrets.yml` into the `env.j2` template and saves `.env` on the server with `0600` permissions.
-9. **Deploy Containers** — brings up both the core stack and the included monitoring stack via `docker compose`.
+3. **Deploy SSH Public Key** — copies your local public key (`ssh_public_key_path`) to `~/.ssh/authorized_keys` on the server for passwordless SSH authentication.
+4. **Download Official Docker Script** (`https://docker.com`) to `/tmp/get-docker.sh`.
+5. **Install Docker Engine & Docker Compose v2** (idempotent — skipped if `/usr/bin/docker` already exists).
+6. **Configure Docker Permissions** — adds the user to the `docker` group for rootless CLI usage and resets the SSH connection so group changes apply immediately.
+7. **Clone Infrastructure Repository** — pulls `homelab-docker` into the user's home directory (`/home/<user>/homelab-docker`).
+8. **Create Docker Network** — initializes the external virtual network `homelab_net`.
+9. **Generate `.env` File** — renders variables from your local `secrets.yml` into the `env.j2` template and saves `.env` on the server with `0600` permissions.
+10. **Deploy Containers** — brings up both the core stack and the included monitoring stack via `docker compose`.
 
 ---
 
@@ -26,10 +27,10 @@ An Ansible playbook for automated provisioning and deployment of a Debian/Ubuntu
 
 * **Control Node (your PC):** `ansible` / `ansible-core` (Python 3) installed.
 * **Managed Node (Target Server):** A clean Debian or Ubuntu installation with SSH access configured.
-* **`community.docker` Collection:** The playbook relies on `community.docker.docker_network` and `community.docker.docker_compose_v2`. If you are using a minimal `ansible-core` installation, install the collection before running:
+* **`community.docker` Collection:** The playbook relies on `community.docker.docker_network` and `community.docker.docker_compose_v2` and `ansible.posix`. If you are using a minimal `ansible-core` installation, install the collection before running:
 
 ```bash
-ansible-galaxy collection install community.docker
+ansible-galaxy collection install community.docker ansible.posix
 ```
 
 *(You can check whether it is already installed with `ansible-galaxy collection list`.)*
@@ -67,7 +68,9 @@ cp secrets.yml.example secrets.yml
 
 Edit both files with your actual values:
 * In **`hosts.ini`**, set your server's IP address and the SSH username (`ansible_user`).
-* In **`secrets.yml`**, fill in your passwords and tokens (Samba, DuckDNS, AmneziaWG, Grafana).
+* In **`secrets.yml`**, fill in your passwords, tokens, and the path to your local public SSH key (`ssh_public_key_path`).
+
+
 
 ### 3. Check Syntax & Lint (Optional)
 
@@ -91,3 +94,5 @@ ansible-playbook DockerHomelab.yml -K
 ansible-playbook DockerHomelab.yml --become-method=su -K
 ```
 *(Enter the `root` password. The playbook will install `sudo` and add your user to the group automatically — all subsequent runs can use Option A.)*
+
+> **Note:** On the **very first run** (before your SSH key is deployed), add `-k` to prompt for the SSH password (`-kK`). On all subsequent runs, `-k` is no longer needed.
