@@ -1,0 +1,9 @@
+   {
+     "registry-mirrors": [
+       "https://cr.yandex",
+       "https://timeweb.cloud",
+       "https://gitverse.ru",
+       "https://huecker.io",
+       "https://dockerhub.icu"
+     ]
+   }
