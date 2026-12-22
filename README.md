@@ -13,13 +13,15 @@ An Ansible playbook for automated provisioning and deployment of a Debian/Ubuntu
 1. **Install Base Packages** (`neofetch`, `tmux`, `htop`, `curl`, `sudo`, `micro`, `git`) after updating the `apt` package cache.
 2. **Verify `sudo` Privileges** — ensures the target user is a member of the `sudo` group.
 3. **Deploy SSH Public Key** — copies your local public key (`ssh_public_key_path`) to `~/.ssh/authorized_keys` on the server for passwordless SSH authentication.
-4. **Download Official Docker Script** (`https://docker.com`) to `/tmp/get-docker.sh`.
-5. **Install Docker Engine & Docker Compose v2** (idempotent — skipped if `/usr/bin/docker` already exists).
-6. **Configure Docker Permissions** — adds the user to the `docker` group for rootless CLI usage and resets the SSH connection so group changes apply immediately.
-7. **Clone Infrastructure Repository** — pulls `homelab-docker` into the user's home directory (`/home/<user>/homelab-docker`).
-8. **Create Docker Network** — initializes the external virtual network `homelab_net`.
-9. **Generate `.env` File** — renders variables from your local `secrets.yml` into the `env.j2` template and saves `.env` on the server with `0600` permissions.
-10. **Deploy Containers** — brings up both the core stack and the included monitoring stack via `docker compose`.
+4. **Free Port 53 on Ubuntu** — disables `DNSStubListener` in `/etc/systemd/resolved.conf`, sets fallback upstream DNS (`1.1.1.1`, `8.8.8.8`), and repoints `/etc/resolv.conf` to `/run/systemd/resolve/resolv.conf` (skipped automatically on Debian) so AdGuard Home can bind to port `53`.
+5. **Download Official Docker Script** (`https://docker.com`) to `/tmp/get-docker.sh`.
+6. **Install Docker Engine & Docker Compose v2** (idempotent — skipped if `/usr/bin/docker` already exists).
+7. **Configure Docker Permissions** — adds the user to the `docker` group for rootless CLI usage and resets the SSH connection so group changes apply immediately.
+8. **Configure Docker Registry Mirrors** — copies `daemon.json` to `/etc/docker/daemon.json` and restarts the Docker daemon via a handler to bypass Docker Hub rate limits and regional restrictions.
+9. **Clone Infrastructure Repository** — pulls `homelab-docker` into the user's home directory (`/home/<user>/homelab-docker`).
+10. **Create Docker Network** — initializes the external virtual network `homelab_net`.
+11. **Generate `.env` File** — renders variables from your local `secrets.yml` into the `env.j2` template and saves `.env` on the server with `0600` permissions.
+12. **Deploy Containers** — brings up both the core stack and the included monitoring stack via `docker compose`.
 
 ---
 
@@ -44,6 +46,7 @@ ansible-galaxy collection install community.docker ansible.posix
 * `hosts.ini.example` — inventory file template.
 * `secrets.yml.example` — variables and secrets template.
 * `env.j2` — Jinja2 template used to generate the final `.env` file on the server.
+* `daemon.json` — Docker Hub registry mirrors configuration
 * `.github/workflows/lint.yml` — GitHub Actions CI workflow running syntax checks and `ansible-lint` (`production` profile).
 
 ---
